@@ -1,0 +1,38 @@
+# Hardened homelab build: pinned bases, locked deps, slim non-root runtime.
+FROM docker.io/library/rust:1.100.1-slim-trixie@sha256:391b75c3f92c9be38199a8c5b93a4e05394f1b33e288aac99f327706f918a578 AS build
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+      build-essential \
+      pkg-config \
+      libssl-dev \
+      protobuf-compiler \
+      libglib2.0-dev \
+      libgstreamer1.0-dev \
+      libgstreamer-plugins-base1.0-dev \
+      libgstrtspserver-1.0-dev && \
+    rm -rf /var/lib/apt/lists/*
+WORKDIR /usr/local/src/neolink
+COPY . .
+RUN cargo build --release --locked && \
+    strip target/release/neolink
+
+FROM docker.io/library/debian:trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+ENV DEBIAN_FRONTEND=noninteractive
+RUN apt-get update && \
+    apt-get upgrade -y && \
+    apt-get install -y --no-install-recommends \
+      ca-certificates \
+      libgstreamer1.0-0 \
+      libgstrtspserver-1.0-0 \
+      gstreamer1.0-plugins-base \
+      gstreamer1.0-plugins-good \
+      gstreamer1.0-plugins-bad \
+      gstreamer1.0-libav && \
+    rm -rf /var/lib/apt/lists/*
+COPY --from=build /usr/local/src/neolink/target/release/neolink /usr/local/bin/neolink
+USER 65532:65532
+ENV HOME=/tmp
+EXPOSE 8554
+ENTRYPOINT ["/usr/local/bin/neolink"]
+CMD ["rtsp", "--config", "/etc/neolink/neolink.toml"]
