@@ -1,0 +1,44 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+        "config:recommended",
+        "helpers:pinGitHubActionDigests"
+    ],
+    "baseBranchPatterns": ["homelab"],
+    "dependencyDashboard": true,
+    "reviewers": ["mtbutler07"],
+    "enabledManagers": ["dockerfile", "github-actions", "cargo"],
+    "dockerfile": {
+        "managerFilePatterns": ["/^Dockerfile\\.homelab$/"]
+    },
+    "lockFileMaintenance": {
+        "enabled": true,
+        "schedule": ["every weekend"]
+    },
+    "vulnerabilityAlerts": {
+        "enabled": true,
+        "schedule": ["at any time"]
+    },
+    "osvVulnerabilityAlerts": true,
+    "prConcurrentLimit": 5,
+    "packageRules": [
+        {
+            "description": "Base images: digest and patch bumps automerge once the image build passes",
+            "matchManagers": ["dockerfile"],
+            "matchUpdateTypes": ["digest", "patch", "pin"],
+            "automerge": true
+        },
+        {
+            "description": "Action digest and patch bumps automerge",
+            "matchManagers": ["github-actions"],
+            "matchUpdateTypes": ["digest", "patch", "pin", "pinDigest"],
+            "automerge": true
+        },
+        {
+            "description": "Cargo minor/major stay manual and grouped",
+            "matchManagers": ["cargo"],
+            "groupName": "Rust crates",
+            "schedule": ["every weekend"]
+        }
+    ]
+}
