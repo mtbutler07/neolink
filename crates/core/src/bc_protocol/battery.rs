@@ -58,11 +58,13 @@ impl BcCamera {
                                 }
                                 PrintFormat::Xml => {
                                     let bat_ser = String::from_utf8({
-                                        let mut ser_buf = bytes::BytesMut::new();
-                                        let parsed =
-                                            quick_xml::se::to_writer(&mut ser_buf, &battery)
-                                                .map(|_| ser_buf);
-                                        parsed.expect("Could not serialise data").to_vec()
+                                        let mut ser_buf = Vec::new();
+                                        let parsed = quick_xml::se::to_utf8_io_writer(
+                                            &mut ser_buf,
+                                            &battery,
+                                        )
+                                        .map(|_| ser_buf);
+                                        parsed.expect("Could not serialise data")
                                     })
                                     .expect("Should be UTF8");
                                     println!("{}", bat_ser);
