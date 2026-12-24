@@ -84,8 +84,9 @@ impl UdpXml {
         //     quick_xml::events::BytesDecl::new("1.0", Some("UTF-8"), None),
         // ))?;
         writer.create_element("P2P").write_inner_content(|writer| {
+            // Root name is unused for enum variants, but quick-xml rejects an empty one
             writer
-                .write_serializable("", &self)
+                .write_serializable("P2P", &self)
                 .map_err(std::io::Error::other)?;
             Ok(())
         })?;

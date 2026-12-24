@@ -48,8 +48,8 @@ pub(crate) async fn main(opt: Opt, reactor: NeoReactor) -> Result<()> {
             .await?;
         let pir_ser = String::from_utf8(
             {
-                let mut buf = bytes::BytesMut::new();
-                quick_xml::se::to_writer(&mut buf, &pir_state).map(|_| buf.to_vec())
+                let mut buf = Vec::new();
+                quick_xml::se::to_utf8_io_writer(&mut buf, &pir_state).map(|_| buf)
             }
             .expect("Should Ser the struct"),
         )

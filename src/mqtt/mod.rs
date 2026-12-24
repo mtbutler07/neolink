@@ -1246,8 +1246,8 @@ async fn handle_mqtt_message(
                 }
                 Ok(xml) => {
                     let ser_xml = {
-                        let mut buf = bytes::BytesMut::new();
-                        quick_xml::se::to_writer(&mut buf, &xml).map(|_| buf.to_vec())
+                        let mut buf = Vec::new();
+                        quick_xml::se::to_utf8_io_writer(&mut buf, &xml).map(|_| buf)
                     };
                     match ser_xml {
                         Ok(bytes) => match String::from_utf8(bytes) {
@@ -1292,8 +1292,8 @@ async fn handle_mqtt_message(
                 }
                 Ok(xml) => {
                     let ser_xml = {
-                        let mut buf = bytes::BytesMut::new();
-                        quick_xml::se::to_writer(&mut buf, &xml).map(|_| buf.to_vec())
+                        let mut buf = Vec::new();
+                        quick_xml::se::to_utf8_io_writer(&mut buf, &xml).map(|_| buf)
                     };
                     match ser_xml {
                         Ok(bytes) => match String::from_utf8(bytes) {
@@ -1339,8 +1339,8 @@ async fn handle_mqtt_message(
                 }
                 Ok(xml) => {
                     let ser_xml = {
-                        let mut buf = bytes::BytesMut::new();
-                        quick_xml::se::to_writer(&mut buf, &xml).map(|_| buf.to_vec())
+                        let mut buf = Vec::new();
+                        quick_xml::se::to_utf8_io_writer(&mut buf, &xml).map(|_| buf)
                     };
                     match ser_xml {
                         Ok(bytes) => match String::from_utf8(bytes) {
